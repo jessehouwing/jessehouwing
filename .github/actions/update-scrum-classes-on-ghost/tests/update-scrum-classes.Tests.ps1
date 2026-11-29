@@ -174,7 +174,7 @@ Assert-Equal 'untouched' $lexicalResult.root.children[2].children[0].text 'Lexic
 $script:calls = [System.Collections.Generic.List[object]]::new()
 $script:writes = [System.Collections.Generic.List[object]]::new()
 $pageMobile = @'
-{"version":"0.3.1","cards":[["html",{"html":"prefix<!-- SCRUM-CLASS-LIST:START -->old<!-- SCRUM-CLASS-LIST:END -->suffix"}],["image",{"src":"keep"}]],"sections":[]}
+{"version":"0.3.1","cards":[["html",{"html":"prefix<!-- SCRUM-CLASS-LIST:START -->old<!-- SCRUM-CLASS-LIST:END -->suffix"}],["markdown",{"markdown":"Contact paragraph and recommendation"}],["image",{"src":"keep"}]],"sections":[]}
 '@
 $postLexical = @'
 {"root":{"children":[{"type":"markdown","version":1,"markdown":"prefix<!--SCRUM TRAINING:99-->expired<!--/SCRUM TRAINING-->suffix"},{"type":"paragraph","children":[{"type":"extended-text","text":"keep"}]}],"type":"root","version":1}}
@@ -189,11 +189,11 @@ function Invoke-GhostRequest {
         return @{}
     }
     switch -Regex ($uri) {
-        '/pages/\?limit=100&page=1&' { return @{ pages = @(@{ id = 'page1' }); meta = @{ pagination = @{ next = 2 } } } }
+        '/pages/\?limit=100&page=1&' { return @{ pages = @(@{ id = 'schedule-page'; slug = 'training-scrum-schedule' }); meta = @{ pagination = @{ next = 2 } } } }
         '/pages/\?limit=100&page=2&' { return @{ pages = @(@{ id = 'page2' }); meta = @{ pagination = @{ next = $null } } } }
         '/posts/\?limit=100&page=1&.*&filter=tag%3Ahash-training$' { return @{ posts = @(@{ id = 'post1' }); meta = @{ pagination = @{ next = 2 } } } }
         '/posts/\?limit=100&page=2&.*&filter=tag%3Ahash-training$' { return @{ posts = @(@{ id = 'post2' }, @{ id = 'post3' }); meta = @{ pagination = @{ next = $null } } } }
-        '/pages/page1/\?formats=lexical,mobiledoc&include=tags$' { return @{ pages = @(@{ updated_at = 'page-revision'; mobiledoc = $pageMobile }) } }
+        '/pages/schedule-page/\?formats=lexical,mobiledoc&include=tags$' { return @{ pages = @(@{ updated_at = 'page-revision'; mobiledoc = $pageMobile }) } }
         '/pages/page2/\?formats=lexical,mobiledoc&include=tags$' { return @{ pages = @(@{ updated_at = 'unchanged'; lexical = $untouchedLexical }) } }
         '/posts/post1/\?formats=lexical,mobiledoc&include=tags$' { return @{ posts = @(@{ updated_at = 'post-revision'; lexical = $postLexical; tags = @(@{ slug = 'hash-training' }) }) } }
         '/posts/post2/\?formats=lexical,mobiledoc&include=tags$' { return @{ posts = @(@{ updated_at = 'unchanged'; lexical = $untouchedLexical; tags = @(@{ slug = 'hash-training' }) }) } }
@@ -204,16 +204,17 @@ function Invoke-GhostRequest {
 
 Update-GhostSchedules -trainerId '76'
 Assert-Equal '2' $script:writes.Count 'Only changed page and post written'
-Assert-True ($script:calls.IndexOf(($script:calls | Where-Object { $_ -match '/pages/\?limit=100&page=2&' } | Select-Object -First 1)) -lt $script:calls.IndexOf(($script:calls | Where-Object { $_ -match '^PUT .*/pages/page1/$' } | Select-Object -First 1))) 'Pages discovered before changes'
+Assert-True ($script:calls.IndexOf(($script:calls | Where-Object { $_ -match '/pages/\?limit=100&page=2&' } | Select-Object -First 1)) -lt $script:calls.IndexOf(($script:calls | Where-Object { $_ -match '^PUT .*/pages/schedule-page/$' } | Select-Object -First 1))) 'Pages discovered before changes'
 Assert-True ($script:calls.IndexOf(($script:calls | Where-Object { $_ -match '/posts/\?limit=100&page=2&' } | Select-Object -First 1)) -lt $script:calls.IndexOf(($script:calls | Where-Object { $_ -match '^PUT .*/posts/post1/$' } | Select-Object -First 1))) 'Posts discovered before changes'
-$pageWrite = $script:writes | Where-Object { $_.uri -match '/pages/page1/$' }
+$pageWrite = $script:writes | Where-Object { $_.uri -match '/pages/schedule-page/$' }
 $postWrite = $script:writes | Where-Object { $_.uri -match '/posts/post1/$' }
 Assert-Equal 'page-revision' $pageWrite.payload.pages[0].updated_at 'Page revision preserved'
 Assert-Equal 'post-revision' $postWrite.payload.posts[0].updated_at 'Post revision preserved'
 $pageContent = $pageWrite.payload.pages[0].mobiledoc | ConvertFrom-Json -AsHashtable
 $postContent = $postWrite.payload.posts[0].lexical | ConvertFrom-Json -AsHashtable
-Assert-True ($pageContent.cards[0][1].html.Contains('<table>')) 'Page PUT has HTML'
-Assert-Equal 'keep' $pageContent.cards[1][1].src 'Page PUT preserves other card'
+Assert-True ($pageContent.cards[0][1].html.Contains('https://academy.xebia.com/register?x=1&amp;y=2')) 'Scrum schedule page PUT has registration link'
+Assert-Equal 'Contact paragraph and recommendation' $pageContent.cards[1][1].markdown 'Scrum schedule page preserves contact and recommendation'
+Assert-Equal 'keep' $pageContent.cards[2][1].src 'Page PUT preserves other card'
 Assert-Equal "prefix<!--SCRUM TRAINING:99-->`n<!--/SCRUM TRAINING-->suffix" $postContent.root.children[0].markdown 'Post PUT clears stale schedule'
 Assert-Equal 'keep' $postContent.root.children[1].children[0].text 'Post PUT preserves unrelated content'
 
