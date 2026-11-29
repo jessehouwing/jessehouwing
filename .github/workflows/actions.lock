@@ -10,7 +10,7 @@ workflows:
         - 'step-security/harden-runner@v2.23.0'
     '.github/workflows/blog-post-workflow.yml':
         - 'actions/checkout@v7.0.1'
-        - 'gautamkrishnar/blog-post-workflow@1.9.7'
+        - 'gautamkrishnar/blog-post-workflow@1.9.8'
         - 'step-security/harden-runner@v2.23.0'
     '.github/workflows/scrum-classes-workflow.yml':
         - 'actions/checkout@v7.0.1'
@@ -26,9 +26,9 @@ dependencies:
         commit: 'sha1-bbc44d14a204704ccc493733616cd1e93a0321ec'
         owner_id: 44036562
         repo_id: 476372928
-    'gautamkrishnar/blog-post-workflow@1.9.7':
-        ref: '1.9.7'
-        commit: 'sha1-f177491c77670f150ab4e9b9890254d8eba4164b'
+    'gautamkrishnar/blog-post-workflow@1.9.8':
+        ref: '1.9.8'
+        commit: 'sha1-7d88c6958c21b0d0032567cd37f0eb93f1afce8b'
         owner_id: 8397274
         repo_id: 280830267
     'jessehouwing/actions-dependency-submission@v2.0.2':
