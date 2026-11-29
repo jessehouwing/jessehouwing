@@ -107,6 +107,29 @@ function Get-ClassDateString {
     return "$($startDate.Day) $($startDate.ToString('MMM yyyy'))-$($endDate.Day) $($endDate.ToString('MMM yyyy'))"
 }
 
+function Get-ClassRegistrationUrl {
+    param([object]$course)
+
+    $registrationUrl = [string]$course.registrationUrl
+    $parsedUrl = $null
+    if (-not [string]::IsNullOrWhiteSpace($registrationUrl) -and
+        $registrationUrl -notmatch '[\s\\<>"\x00-\x1f]' -and
+        [Uri]::TryCreate($registrationUrl, [UriKind]::Absolute, [ref]$parsedUrl) -and
+        $parsedUrl.Scheme -eq 'https' -and
+        -not [string]::IsNullOrWhiteSpace($parsedUrl.Host) -and
+        [string]::IsNullOrEmpty($parsedUrl.UserInfo)) {
+        return $parsedUrl.AbsoluteUri.Replace('(', '%28').Replace(')', '%29')
+    }
+
+    Write-Warning "Scrum.org returned a missing or invalid registration URL for class '$($course.id)' ($($course.Title)); using the class-details URL."
+    $classUrl = [string]$course.url
+    if (-not $classUrl.StartsWith('/') -or $classUrl.StartsWith('//') -or
+        $classUrl -match '[\s\\<>"\x00-\x1f]') {
+        throw "Scrum.org returned an invalid class-details URL for class '$($course.id)'."
+    }
+    return "https://scrum.org$($classUrl.Replace('(', '%28').Replace(')', '%29'))"
+}
+
 function Get-TrainingSchedule {
     param(
         [string]$trainerId,
@@ -128,10 +151,7 @@ function Get-TrainingSchedule {
     }
 
     foreach ($course in $classes) {
-        if (-not $course.url.StartsWith('/') -or $course.url.StartsWith('//')) {
-            throw "Scrum.org returned an invalid class URL: $($course.url)"
-        }
-        $url = "https://scrum.org$($course.url)"
+        $url = Get-ClassRegistrationUrl -course $course
         $date = Get-ClassDateString -course $course
         if ($format -eq 'html') {
             $url = [System.Net.WebUtility]::HtmlEncode($url)

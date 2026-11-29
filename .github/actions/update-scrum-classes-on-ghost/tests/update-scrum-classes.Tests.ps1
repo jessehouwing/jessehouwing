@@ -21,7 +21,8 @@ $future = [DateTime]::UtcNow.Date.AddDays(10).ToString('yyyy-MM-dd')
 $past = [DateTime]::UtcNow.Date.AddDays(-2).ToString('yyyy-MM-dd')
 $futureClass = @{
     StartDate = $future; EndDate = $future; Title = 'Scrum & <Agile>'
-    url = '/courses/example?x=1&y=2'; languages = @('English'); location = 'A & B'
+    id = '1'; url = '/courses/example'; registrationUrl = 'https://academy.xebia.com/register?x=1&y=2'
+    languages = @('English'); location = 'A & B'
 }
 $pastClass = @{
     StartDate = $past; EndDate = $past; Title = 'Expired class'
@@ -29,7 +30,8 @@ $pastClass = @{
 }
 $secondPageClass = @{
     StartDate = $future; EndDate = $future; Title = 'Second page class'
-    url = '/courses/second'; languages = @('Dutch'); location = 'Online'
+    id = '2'; url = '/courses/second'; registrationUrl = 'https://academy.xebia.com/second'
+    languages = @('Dutch'); location = 'Online'
 }
 $script:searches = [System.Collections.Generic.List[object]]::new()
 
@@ -57,6 +59,12 @@ function Invoke-RestMethod {
     if ($query.courseTypes -contains '101') {
         return [pscustomobject]@{ items = @($futureClass); totalItems = 21 }
     }
+    if ($query.courseTypes -contains '102') {
+        return [pscustomobject]@{
+            items = @(@{ id = 'missing'; StartDate = $future; EndDate = $future; Title = 'Missing link'; url = '/courses/missing'; languages = @('English'); location = 'Online' })
+            totalItems = 1
+        }
+    }
     if ($query.courseTypes -contains '12') {
         if ($query.page -eq 1) {
             return [pscustomobject]@{ items = (@($futureClass) + (@($pastClass) * 19)); totalItems = 21 }
@@ -77,13 +85,13 @@ $html = Update-TrainingContent -content $allInput -trainerId '76' -format html
 Assert-True ($html.StartsWith("before$start`n<table>")) 'HTML starts with a table inside markers'
 Assert-True ($html.EndsWith("</tbody></table>`n$end after")) 'HTML keeps surrounding content'
 Assert-True ($html.Contains('Scrum &amp; &lt;Agile&gt;')) 'HTML escapes class title'
-Assert-True ($html.Contains('href="https://scrum.org/courses/example?x=1&amp;y=2"')) 'HTML escapes link'
+Assert-True ($html.Contains('href="https://academy.xebia.com/register?x=1&amp;y=2"')) 'HTML uses and escapes registration URL'
 Assert-True ($html.Contains('A &amp; B')) 'HTML escapes location'
 Assert-True (-not $html.Contains('Expired class')) 'HTML excludes expired classes'
 
 $courseInput = '<!--SCRUM TRAINING:12-->old<!--/SCRUM TRAINING-->|<!--SCRUM TRAINING:99-->expired<!--/SCRUM TRAINING-->'
 $markdown = Update-TrainingContent -content $courseInput -trainerId '76' -format markdown
-Assert-True ($markdown.Contains('| [Scrum & <Agile>](https://scrum.org/courses/example?x=1&y=2) |')) 'Markdown renders course'
+Assert-True ($markdown.Contains('| [Scrum & <Agile>](https://academy.xebia.com/register?x=1&y=2) |')) 'Markdown uses registration URL'
 Assert-True ($markdown.Contains('[Second page class]')) 'Scrum search includes later pages'
 Assert-True ($markdown.Contains("<!--SCRUM TRAINING:99-->`n<!--/SCRUM TRAINING-->")) 'No classes clears stale schedule'
 Assert-Equal '12' $script:searches[1].courseTypes[0] 'First course filter'
@@ -113,6 +121,37 @@ catch {
     $failed = $true
 }
 Assert-True $failed 'Invalid search response fails instead of clearing a schedule'
+
+$fallbackCourse = @{ id = 'missing'; Title = 'Missing link'; url = '/courses/missing' }
+$response = @(Get-ClassRegistrationUrl -course $fallbackCourse 3>&1)
+$fallback = $response | Where-Object { $_ -is [string] }
+$warnings = @($response | Where-Object { $_ -is [System.Management.Automation.WarningRecord] })
+Assert-Equal 'https://scrum.org/courses/missing' $fallback 'Missing registration URL falls back to class details'
+Assert-True ($warnings.Count -eq 1 -and $warnings[0].Message.Contains('missing or invalid registration URL')) 'Missing registration URL emits warning'
+$response = @(Get-TrainingSchedule -trainerId '76' -courses @('102') -format markdown 3>&1)
+$schedule = $response | Where-Object { $_ -is [string] }
+Assert-True ($schedule.Contains('[Missing link](https://scrum.org/courses/missing)')) 'Missing registration URL renders fallback schedule link'
+Assert-True (@($response | Where-Object { $_ -is [System.Management.Automation.WarningRecord] }).Count -eq 1) 'Fallback schedule emits warning'
+foreach ($invalid in @('http://example.com/register', '//example.com/register', 'javascript:alert(1)', 'https://user@example.com/', 'https://example.com/a b')) {
+    $fallbackCourse.registrationUrl = $invalid
+    $response = @(Get-ClassRegistrationUrl -course $fallbackCourse 3>&1)
+    $fallback = $response | Where-Object { $_ -is [string] }
+    $warnings = @($response | Where-Object { $_ -is [System.Management.Automation.WarningRecord] })
+    Assert-Equal 'https://scrum.org/courses/missing' $fallback "Invalid registration URL falls back: $invalid"
+    Assert-True ($warnings.Count -eq 1) "Invalid registration URL emits warning: $invalid"
+}
+$fallbackCourse.registrationUrl = 'https://academy.xebia.com/course(test)?x=1&y=2'
+Assert-Equal 'https://academy.xebia.com/course%28test%29?x=1&y=2' (Get-ClassRegistrationUrl -course $fallbackCourse) 'Registration URL is safe for Markdown'
+$fallbackCourse.registrationUrl = $null
+$fallbackCourse.url = '//example.com/unsafe'
+$failed = $false
+try {
+    $null = Get-ClassRegistrationUrl -course $fallbackCourse 3>&1
+}
+catch {
+    $failed = $true
+}
+Assert-True $failed 'Invalid class-details fallback fails'
 
 $mobiledoc = @'
 {"version":"0.3.1","cards":[["html",{"html":"before<!-- SCRUM-CLASS-LIST:START --><p>old</p><!-- SCRUM-CLASS-LIST:END -->after","other":"keep"}],["markdown",{"markdown":"<!--SCRUM TRAINING:99-->old<!--/SCRUM TRAINING-->"}],["image",{"src":"untouched"}]],"sections":[]}
