@@ -14,7 +14,8 @@ function Invoke-RestMethod {
             totalItems = 1
             items = @(@{
                 StartDate = $date; EndDate = $date; Title = 'Sample class'
-                url = '/courses/sample'; languages = @('English'); location = 'Online'
+                url = '/courses/sample'; registrationUrl = 'https://academy.xebia.com/register'
+                languages = @('English'); location = 'Online'
             })
         }
     }
@@ -50,7 +51,8 @@ foreach ($write in $global:scrumInvocationTestWrites) {
     $content = $entry.lexical | ConvertFrom-Json -AsHashtable
     $node = $content.root.children[0]
     $text = if ($type -eq 'pages') { $node.html } else { $node.markdown }
-    if (-not $text.Contains('Sample class') -or -not $text.StartsWith('before') -or -not $text.EndsWith('after')) {
+    if (-not $text.Contains('Sample class') -or -not $text.Contains('https://academy.xebia.com/register') -or
+        -not $text.StartsWith('before') -or -not $text.EndsWith('after')) {
         throw "Schedule or surrounding content missing for $type."
     }
 }
