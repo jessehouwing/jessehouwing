@@ -79,9 +79,8 @@ If you're interested in a class that isn't currently scheduled for public delive
 * [Actions Dependency Submission](https://github.com/jessehouwing/actions-dependency-submission) | [🛍️](https://github.com/marketplace/actions/github-actions-dependency-submission)
 * [Azure Pipelines Dependency Submission](https://github.com/jessehouwing/azure-pipelines-dependency-submission) | [🛍️](https://github.com/marketplace/actions/azure-pipelines-dependency-submission)
 * [VS Marketplace Action](https://github.com/jessehouwing/vs-marketplace) | [🛍️](https://github.com/marketplace/actions/vs-marketplace)
-<hr />
- * [gh-actions-version](https://github.com/jessehouwing/gh-actions-version)
- * [gh-actions-archive-cache](https://github.com/jessehouwing/gh-actions-archive-cache)
+* [gh-actions-version](https://github.com/jessehouwing/gh-actions-version)
+* [gh-actions-archive-cache](https://github.com/jessehouwing/gh-actions-archive-cache)
 
 🚀 Azure Pipelines Extensions
 
