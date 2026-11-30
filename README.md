@@ -25,7 +25,7 @@
 
 <hr/>
 
-👨‍💻 Get trained in things Scrum and DevOps
+👨‍💻 Get trained in things GitHub, Scrum, Azure and DevOps
 
 If you're interested in a class that isn't currently scheduled for public delivery or the dates don't suit you, do leave me a note to schedule a class on-demand for you and your team.
 
