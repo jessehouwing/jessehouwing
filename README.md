@@ -16,11 +16,11 @@
 
 📒 Recent blog posts
 <!-- BLOG-POST-LIST:START -->
+- [Your checkout is authenticated. Are your dependencies?](https://jessehouwing.net/authenticate-git-dependency-fetches/)
 - [Betatalks 138. Beyond Vibe Coding: Jesse Houwing on Building Better Software with AI.](https://jessehouwing.net/betatalks-138-beyond-vibe-coding-jesse-houwing-on-building-better-software-with-ai/)
 - [What should @v1 mean? A versioning guide for GitHub Actions authors](https://jessehouwing.net/github-actions-versioning-guide-2026/)
 - [Bake your actions into your runner image](https://jessehouwing.net/actions-archive-cache-custom-runner-images/)
 - [Dependabot broke after switching to a public npm feed](https://jessehouwing.net/dependabot-broke-after-switching-to-a-public-npm-feed/)
-- [Protect the repository hosting your GitHub Action &lpar;2026&rpar;](https://jessehouwing.net/protect-the-repository-hosting-your-github-action-2026/)
 <!-- BLOG-POST-LIST:END -->
 
 <hr/>
