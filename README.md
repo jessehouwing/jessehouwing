@@ -16,11 +16,11 @@
 
 📒 Recent blog posts
 <!-- BLOG-POST-LIST:START -->
+- [Why was one GitHub token enough to put code into production at 1Password?](https://jessehouwing.net/why-one-github-token-was-enough-1password/)
 - [Getting your VS Code extensions to work with GHE.com](https://jessehouwing.net/getting-your-vs-code-extensions-to-work-with-ghe-com/)
 - [Publish Azure DevOps extensions from GitHub Actions without a token](https://jessehouwing.net/publish-azure-devops-extensions-from-github-actions-without-a-token/)
 - [Approve a commit for tag creation in GitHub Actions](https://jessehouwing.net/approve-a-commit-for-tag-creation-in-github-actions/)
 - [Your checkout is authenticated. Are your dependencies?](https://jessehouwing.net/authenticate-git-dependency-fetches/)
-- [Betatalks 138. Beyond Vibe Coding: Jesse Houwing on Building Better Software with AI.](https://jessehouwing.net/betatalks-138-beyond-vibe-coding-jesse-houwing-on-building-better-software-with-ai/)
 <!-- BLOG-POST-LIST:END -->
 
 <hr/>
